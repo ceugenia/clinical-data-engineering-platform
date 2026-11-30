@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import duckdb
@@ -10,7 +9,6 @@ from clinical_pipeline.incremental import (
     PRIMARY_KEYS,
     apply_incremental_upserts,
 )
-
 
 BASE_TIMESTAMP = "2026-01-01T00:00:00+00:00"
 NEW_TIMESTAMP = "2026-01-02T00:00:00+00:00"
@@ -178,9 +176,7 @@ def test_newer_timestamp_updates_existing_record(tmp_path):
     )
 
     assert patient["record_value"] == "updated"
-    assert pd.Timestamp(
-        patient["source_updated_at"]
-    ) == pd.Timestamp(NEW_TIMESTAMP)
+    assert pd.Timestamp(patient["source_updated_at"]) == pd.Timestamp(NEW_TIMESTAMP)
 
 
 def test_older_timestamp_does_not_overwrite_newer_record(tmp_path):
@@ -237,9 +233,7 @@ def test_older_timestamp_does_not_overwrite_newer_record(tmp_path):
     )
 
     assert patient["record_value"] == "newest"
-    assert pd.Timestamp(
-        patient["source_updated_at"]
-    ) == pd.Timestamp(NEW_TIMESTAMP)
+    assert pd.Timestamp(patient["source_updated_at"]) == pd.Timestamp(NEW_TIMESTAMP)
 
 
 def test_duplicate_business_keys_are_rejected(tmp_path):
@@ -327,6 +321,4 @@ def test_invalid_timestamp_rolls_back_transaction(tmp_path):
 
     # The patient update must not have been committed.
     assert patient["record_value"] == "baseline"
-    assert pd.Timestamp(
-        patient["source_updated_at"]
-    ) == pd.Timestamp(BASE_TIMESTAMP)
+    assert pd.Timestamp(patient["source_updated_at"]) == pd.Timestamp(BASE_TIMESTAMP)

@@ -1,6 +1,6 @@
 import json
 import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -22,7 +22,7 @@ def ingest_sources(
     bronze_dir = Path(bronze_dir)
     bronze_dir.mkdir(parents=True, exist_ok=True)
 
-    started_at = datetime.now(timezone.utc)
+    started_at = datetime.now(UTC)
     run_id = started_at.strftime("%Y%m%dT%H%M%S%fZ")
     staging_dir = bronze_dir / f".staging_run_id={run_id}"
     final_dir = bronze_dir / f"run_id={run_id}"
@@ -46,7 +46,7 @@ def ingest_sources(
                 )
 
             frame = pd.read_csv(source)
-            frame["ingested_at"] = datetime.now(timezone.utc).isoformat()
+            frame["ingested_at"] = datetime.now(UTC).isoformat()
             frame["source_file"] = source.name
             output = staging_dir / f"{table}.parquet"
             frame.to_parquet(output, index=False)
@@ -58,7 +58,7 @@ def ingest_sources(
                 "parquet_file": output.name,
             }
 
-        manifest["completed_at"] = datetime.now(timezone.utc).isoformat()
+        manifest["completed_at"] = datetime.now(UTC).isoformat()
         manifest["status"] = "success"
 
         (staging_dir / "manifest.json").write_text(

@@ -3,7 +3,6 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-
 MODEL_TABLES = (
     "mart_trial_operations",
     "dim_patient",
@@ -25,8 +24,7 @@ def load_dashboard_data(db_path: Path) -> dict[str, pd.DataFrame]:
         available = {
             row[0]
             for row in connection.execute(
-                "SELECT table_name FROM information_schema.tables "
-                "WHERE table_schema = 'main'"
+                "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main'"
             ).fetchall()
         }
         missing = sorted(set(MODEL_TABLES) - available)
@@ -38,8 +36,7 @@ def load_dashboard_data(db_path: Path) -> dict[str, pd.DataFrame]:
             )
 
         return {
-            table: connection.execute(f"SELECT * FROM {table}").fetchdf()
-            for table in MODEL_TABLES
+            table: connection.execute(f"SELECT * FROM {table}").fetchdf() for table in MODEL_TABLES
         }
     finally:
         connection.close()

@@ -30,9 +30,7 @@ def test_missing_source_fails_without_publishing_partial_batch(tmp_path):
     source_dir = tmp_path / "source"
     bronze_dir = tmp_path / "bronze"
     source_dir.mkdir()
-    pd.DataFrame({"trial_id": ["TR-1"]}).to_csv(
-        source_dir / "trials.csv", index=False
-    )
+    pd.DataFrame({"trial_id": ["TR-1"]}).to_csv(source_dir / "trials.csv", index=False)
 
     with pytest.raises(FileNotFoundError):
         ingest_sources(source_dir, bronze_dir)

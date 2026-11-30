@@ -10,5 +10,7 @@ def test_generation_is_deterministic(tmp_path):
 
 def test_source_files_written(tmp_path):
     generate_data(tmp_path, seed=42)
-    assert all((tmp_path / f"{name}.csv").exists()
-               for name in ("patients", "trials", "visits", "lab_results"))
+    assert all(
+        (tmp_path / f"{name}.csv").exists()
+        for name in ("patients", "trials", "visits", "lab_results")
+    )

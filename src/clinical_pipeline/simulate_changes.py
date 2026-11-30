@@ -1,10 +1,8 @@
-
 from pathlib import Path
 
 import pandas as pd
 
 from clinical_pipeline.config import SOURCE_DIR
-
 
 BASE_TIMESTAMP = "2026-01-01T00:00:00+00:00"
 CHANGE_TIMESTAMP = "2026-01-02T00:00:00+00:00"
@@ -12,12 +10,6 @@ CHANGE_TIMESTAMP = "2026-01-02T00:00:00+00:00"
 
 def simulate_source_changes(source_dir: Path = SOURCE_DIR) -> dict[str, int]:
     """Simulate updates arriving from clinical source systems."""
-
-    changes = {
-        "patients": "PT-00001",
-        "visits": None,
-        "lab_results": None,
-    }
 
     updated_counts = {}
 
@@ -31,8 +23,7 @@ def simulate_source_changes(source_dir: Path = SOURCE_DIR) -> dict[str, int]:
 
         if "source_updated_at" not in frame.columns:
             raise ValueError(
-                f"{table} does not contain source_updated_at. "
-                "Regenerate the source data first."
+                f"{table} does not contain source_updated_at. Regenerate the source data first."
             )
 
         if not frame["source_updated_at"].eq(BASE_TIMESTAMP).all():
@@ -54,14 +45,14 @@ def simulate_source_changes(source_dir: Path = SOURCE_DIR) -> dict[str, int]:
             frame.loc[0, "visit_status"] = "Missed"
 
         elif table == "lab_results":
-            frame.loc[0, "result_value"] = round(
-                float(frame.loc[0, "result_value"]) + 1.0, 2
-            )
+            frame.loc[0, "result_value"] = round(float(frame.loc[0, "result_value"]) + 1.0, 2)
 
-        frame.loc[
-            (mask if table == "patients" else frame.index == frame.index[0]),
-            "source_updated_at",
-        ] = CHANGE_TIMESTAMP
+        if table == "patients":
+            changed_mask = mask
+        else:
+            changed_mask = frame.index == frame.index[0]
+
+        frame.loc[changed_mask, "source_updated_at"] = CHANGE_TIMESTAMP
 
         frame.to_csv(path, index=False)
         updated_counts[table] = 1

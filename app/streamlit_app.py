@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 from dashboard_queries import load_dashboard_data
@@ -165,6 +166,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     unsafe_allow_html=True,
 )
 
+
 # ---------------------------------------------------------
 # HELPER FUNCTIONS
 # ---------------------------------------------------------
@@ -179,10 +181,12 @@ def section_heading(title, description=None):
             unsafe_allow_html=True,
         )
 
+
 def safe_options(dataframe, column):
     if column not in dataframe.columns:
         return []
     return sorted(dataframe[column].dropna().astype(str).unique().tolist())
+
 
 def read_quality_report():
     if not QUALITY_REPORT.exists():
@@ -191,6 +195,7 @@ def read_quality_report():
         return json.loads(QUALITY_REPORT.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
         return {}
+
 
 def read_pipeline_history():
     if not PIPELINE_LOG.exists():
@@ -209,12 +214,13 @@ def read_pipeline_history():
         history_df = history_df.sort_values("started_at", ascending=False)
     return history_df
 
+
 def show_table(dataframe, columns=None, export_filename=None):
     """Displays a dataframe with an optional CSV export button."""
     if dataframe.empty:
         st.info("No records are available for the selected filters.")
         return
-    
+
     if columns:
         available = [column for column in columns if column in dataframe.columns]
         display_df = dataframe[available].copy()
@@ -223,12 +229,12 @@ def show_table(dataframe, columns=None, export_filename=None):
 
     # --- UPGRADE: Data Export Button ---
     if export_filename and not display_df.empty:
-        csv = display_df.to_csv(index=False).encode('utf-8')
+        csv = display_df.to_csv(index=False).encode("utf-8")
         st.download_button(
             label=f"📥 Export {export_filename.replace('_', ' ').title()} (CSV)",
             data=csv,
             file_name=f"{export_filename}_{pd.Timestamp.now().strftime('%Y%m%d_%H%M')}.csv",
-            mime='text/csv',
+            mime="text/csv",
             use_container_width=True,
         )
         st.write("")  # Add spacing before the table
@@ -238,6 +244,7 @@ def show_table(dataframe, columns=None, export_filename=None):
         use_container_width=True,
         hide_index=True,
     )
+
 
 # ---------------------------------------------------------
 # HEADER
@@ -305,7 +312,7 @@ else:
         st.sidebar.error(f"❌ Last run: {status}")
         if "failed_stage" in last_run and pd.notna(last_run.get("failed_stage")):
             st.sidebar.caption(f"Failed at: {last_run['failed_stage']}")
-    
+
     st.sidebar.caption(f"Updated: {last_run.get('started_at', 'Unknown')}")
 st.sidebar.divider()
 # ---------------------------------------
@@ -423,8 +430,14 @@ with overview_tab:
     left, right = st.columns(2)
     with left:
         with st.container(border=True):
-            section_heading("Participant enrollment", "Participant distribution across clinical trials.")
-            if not trials.empty and "trial_name" in trials.columns and "participant_count" in trials.columns:
+            section_heading(
+                "Participant enrollment", "Participant distribution across clinical trials."
+            )
+            if (
+                not trials.empty
+                and "trial_name" in trials.columns
+                and "participant_count" in trials.columns
+            ):
                 chart = trials.set_index("trial_name")[["participant_count"]]
                 st.bar_chart(chart, color="#0D9488")
             else:
@@ -433,7 +446,11 @@ with overview_tab:
     with right:
         with st.container(border=True):
             section_heading("Visit completion", "Percentage of visits completed across trials.")
-            if not trials.empty and "trial_name" in trials.columns and "visit_completion_pct" in trials.columns:
+            if (
+                not trials.empty
+                and "trial_name" in trials.columns
+                and "visit_completion_pct" in trials.columns
+            ):
                 chart = trials.set_index("trial_name")[["visit_completion_pct"]]
                 st.bar_chart(chart, color="#315B85")
             else:
@@ -442,15 +459,24 @@ with overview_tab:
     st.write("")
 
     with st.container(border=True):
-        section_heading("Clinical trial portfolio", "Current operational metrics for the selected trials.")
+        section_heading(
+            "Clinical trial portfolio", "Current operational metrics for the selected trials."
+        )
         show_table(
             trials,
             [
-                "trial_id", "trial_name", "therapeutic_area", "phase",
-                "participant_count", "enrolled_count", "total_visits",
-                "completed_visits", "visit_completion_pct", "out_of_range_pct",
+                "trial_id",
+                "trial_name",
+                "therapeutic_area",
+                "phase",
+                "participant_count",
+                "enrolled_count",
+                "total_visits",
+                "completed_visits",
+                "visit_completion_pct",
+                "out_of_range_pct",
             ],
-            export_filename="clinical_trial_portfolio"
+            export_filename="clinical_trial_portfolio",
         )
 
 # ---------------------------------------------------------
@@ -470,10 +496,15 @@ with operations_tab:
     st.write("")
 
     with st.container(border=True):
-        section_heading("Site performance", "Compare operational performance across research sites.")
+        section_heading(
+            "Site performance", "Compare operational performance across research sites."
+        )
         if not site_performance.empty:
             show_table(site_performance, export_filename="site_performance")
-            if "site_id" in site_performance.columns and "visit_completion_pct" in site_performance.columns:
+            if (
+                "site_id" in site_performance.columns
+                and "visit_completion_pct" in site_performance.columns
+            ):
                 chart = site_performance.set_index("site_id")[["visit_completion_pct"]]
                 st.bar_chart(chart, color="#0D9488")
         else:
@@ -486,10 +517,16 @@ with operations_tab:
         show_table(
             visits,
             [
-                "visit_id", "patient_id", "trial_id", "visit_number",
-                "visit_type", "visit_date", "visit_status", "completed_flag",
+                "visit_id",
+                "patient_id",
+                "trial_id",
+                "visit_number",
+                "visit_type",
+                "visit_date",
+                "visit_status",
+                "completed_flag",
             ],
-            export_filename="visit_activity"
+            export_filename="visit_activity",
         )
 
 # ---------------------------------------------------------
@@ -513,16 +550,15 @@ with laboratory_tab:
 
     if not labs.empty:
         if "analyte" in labs.columns and "unit" in labs.columns and "lab_result_id" in labs.columns:
-            filtered_lab_summary = (
-                labs.groupby(["analyte", "unit"], as_index=False)
-                .agg(
-                    measurement_count=("lab_result_id", "count"),
-                    average_result=("result_value", "mean"),
-                    out_of_range_count=("is_out_of_range", "sum"),
-                )
+            filtered_lab_summary = labs.groupby(["analyte", "unit"], as_index=False).agg(
+                measurement_count=("lab_result_id", "count"),
+                average_result=("result_value", "mean"),
+                out_of_range_count=("is_out_of_range", "sum"),
             )
             filtered_lab_summary["out_of_range_pct"] = (
-                100 * filtered_lab_summary["out_of_range_count"] / filtered_lab_summary["measurement_count"]
+                100
+                * filtered_lab_summary["out_of_range_count"]
+                / filtered_lab_summary["measurement_count"]
             ).round(1)
 
             with st.container(border=True):
@@ -542,15 +578,25 @@ with laboratory_tab:
                 show_table(filtered_lab_summary, export_filename="analyte_summary")
 
             with st.container(border=True):
-                section_heading("Laboratory records", "Individual measurements matching your selected filters.")
+                section_heading(
+                    "Laboratory records", "Individual measurements matching your selected filters."
+                )
                 show_table(
                     labs,
                     [
-                        "lab_result_id", "patient_id", "trial_id", "visit_id",
-                        "collection_date", "analyte", "result_value", "unit",
-                        "reference_low", "reference_high", "is_out_of_range",
+                        "lab_result_id",
+                        "patient_id",
+                        "trial_id",
+                        "visit_id",
+                        "collection_date",
+                        "analyte",
+                        "result_value",
+                        "unit",
+                        "reference_low",
+                        "reference_high",
+                        "is_out_of_range",
                     ],
-                    export_filename="laboratory_records"
+                    export_filename="laboratory_records",
                 )
         else:
             st.info("No laboratory records match the selected filters.")
@@ -558,7 +604,9 @@ with laboratory_tab:
         with st.expander("Published dbt analyte mart"):
             filtered_dbt_lab_mart = dbt_lab_mart[dbt_lab_mart["trial_id"].isin(trial_ids)]
             if selected_analyte != "All":
-                filtered_dbt_lab_mart = filtered_dbt_lab_mart[filtered_dbt_lab_mart["analyte"].astype(str) == selected_analyte]
+                filtered_dbt_lab_mart = filtered_dbt_lab_mart[
+                    filtered_dbt_lab_mart["analyte"].astype(str) == selected_analyte
+                ]
             show_table(filtered_dbt_lab_mart, export_filename="dbt_analyte_mart")
 
 # ---------------------------------------------------------
@@ -596,10 +644,17 @@ with quality_tab:
     st.write("")
 
     with st.container(border=True):
-        section_heading("Pipeline execution history", "Recent pipeline runs and their execution status.")
+        section_heading(
+            "Pipeline execution history", "Recent pipeline runs and their execution status."
+        )
         if not history.empty:
             history_columns = [
-                "run_id", "status", "started_at", "duration_seconds", "dbt", "failed_stage",
+                "run_id",
+                "status",
+                "started_at",
+                "duration_seconds",
+                "dbt",
+                "failed_stage",
             ]
             show_table(history, history_columns, export_filename="pipeline_history")
             if "status" in history.columns:

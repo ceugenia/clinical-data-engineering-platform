@@ -1,4 +1,3 @@
-
 import json
 
 import pytest
@@ -66,9 +65,7 @@ def prepare_runner(monkeypatch, tmp_path):
 def read_audit_record(warehouse_dir):
     log_path = warehouse_dir / "pipeline_runs.jsonl"
 
-    lines = log_path.read_text(
-        encoding="utf-8"
-    ).strip().splitlines()
+    lines = log_path.read_text(encoding="utf-8").strip().splitlines()
 
     return json.loads(lines[-1])
 
@@ -88,13 +85,9 @@ def test_pipeline_records_success(monkeypatch, tmp_path):
     assert record["run_id"]
     assert record["duration_seconds"] >= 0
 
-    assert record["bronze_row_counts"] == {
-        "patients": 10
-    }
+    assert record["bronze_row_counts"] == {"patients": 10}
 
-    assert record["silver_row_counts"] == {
-        "patients": 9
-    }
+    assert record["silver_row_counts"] == {"patients": 9}
 
     assert record["incremental"]["status"] == "success"
 

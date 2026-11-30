@@ -1,5 +1,4 @@
-
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import duckdb
@@ -10,7 +9,6 @@ from clinical_pipeline.config import (
     SILVER_DIR,
     TABLES,
 )
-
 
 PRIMARY_KEYS = {
     "patients": "patient_id",
@@ -40,14 +38,10 @@ def _upsert_table(
     staging = f"incoming_{table}"
 
     if "source_updated_at" not in frame.columns:
-        raise ValueError(
-            f"{table} is missing source_updated_at."
-        )
+        raise ValueError(f"{table} is missing source_updated_at.")
 
     if frame[key].isna().any() or frame[key].duplicated().any():
-        raise ValueError(
-            f"{table} contains missing or duplicate business keys."
-        )
+        raise ValueError(f"{table} contains missing or duplicate business keys.")
 
     frame = frame.copy()
 
@@ -59,9 +53,7 @@ def _upsert_table(
     )
 
     if frame["source_updated_at"].isna().any():
-        raise ValueError(
-            f"{table} contains invalid source update timestamps."
-        )
+        raise ValueError(f"{table} contains invalid source update timestamps.")
 
     connection.register(staging, frame)
 
@@ -102,17 +94,12 @@ def _upsert_table(
         columns = list(frame.columns)
 
         update_assignments = ", ".join(
-            f"{column} = source.{column}"
-            for column in columns
-            if column != key
+            f"{column} = source.{column}" for column in columns if column != key
         )
 
         column_list = ", ".join(columns)
 
-        value_list = ", ".join(
-            f"source.{column}"
-            for column in columns
-        )
+        value_list = ", ".join(f"source.{column}" for column in columns)
 
         # Perform the upsert.
         connection.execute(
@@ -140,9 +127,7 @@ def _upsert_table(
             "inserted": inserted,
             "updated": updated,
             "unchanged": total - inserted - updated,
-            "total_records": connection.execute(
-                f"SELECT COUNT(*) FROM {target}"
-            ).fetchone()[0],
+            "total_records": connection.execute(f"SELECT COUNT(*) FROM {target}").fetchone()[0],
         }
 
     finally:
@@ -164,9 +149,7 @@ def apply_incremental_upserts(
     db_path = Path(db_path)
 
     if not silver_dir.exists():
-        raise FileNotFoundError(
-            f"Silver directory does not exist: {silver_dir}"
-        )
+        raise FileNotFoundError(f"Silver directory does not exist: {silver_dir}")
 
     db_path.parent.mkdir(
         parents=True,
@@ -198,9 +181,7 @@ def apply_incremental_upserts(
             parquet_path = silver_dir / f"{table}.parquet"
 
             if not parquet_path.exists():
-                raise FileNotFoundError(
-                    f"Missing Silver dataset: {parquet_path}"
-                )
+                raise FileNotFoundError(f"Missing Silver dataset: {parquet_path}")
 
             frame = pd.read_parquet(parquet_path)
 
@@ -223,11 +204,9 @@ def apply_incremental_upserts(
             max_timestamp = source_timestamps.max()
 
             if pd.isna(max_timestamp):
-                raise ValueError(
-                    f"{table} contains no valid source update timestamps."
-                )
+                raise ValueError(f"{table} contains no valid source update timestamps.")
 
-            processed_at = datetime.now(timezone.utc)
+            processed_at = datetime.now(UTC)
 
             # Store the latest source timestamp and processing metrics.
             connection.execute(
@@ -268,9 +247,7 @@ def apply_incremental_upserts(
         for table in TABLES:
             target = _table_name(table)
 
-            merged_frame = connection.execute(
-                f"SELECT * FROM {target}"
-            ).fetchdf()
+            merged_frame = connection.execute(f"SELECT * FROM {target}").fetchdf()
 
             output_path = silver_dir / f"{table}.parquet"
             temporary_path = silver_dir / f"{table}.tmp.parquet"
