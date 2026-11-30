@@ -1,8 +1,7 @@
-from pathlib import Path
 import pandas as pd
 
 from clinical_pipeline import anonymize
-from clinical_pipeline.config import SOURCE_DIR, BRONZE_DIR, SILVER_DIR
+from clinical_pipeline.config import BRONZE_DIR, SILVER_DIR, SOURCE_DIR
 
 patient_id = "PT-00001"
 

@@ -1,0 +1,5 @@
+Add to [project].dependencies in pyproject.toml:
+    "plotly>=5.24,<7.0",
+
+Add to requirements.txt:
+    plotly>=5.24,<7.0
